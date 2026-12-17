@@ -1,0 +1,114 @@
+name: Build HTML to APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_id:
+        description: "jobs/<build_id> klasor adi"
+        required: true
+        type: string
+
+run-name: "APK Derleme [${{ inputs.build_id }}]"
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Repoyu indir
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Java 17 kur
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: Gradle 8.7 kur
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.7"
+
+      - name: Uygulama dosyalarini ve ikonlari hazirla
+        env:
+          BUILD_ID: ${{ inputs.build_id }}
+        run: |
+          python3 scripts/prepare_build.py
+
+      - name: Imza anahtarini (Keystore) hazirla
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          KS_PATH="android-template/app/release.jks"
+          KS_PASS="${KEYSTORE_PASSWORD:-html2apk123}"
+          K_ALIAS="${KEY_ALIAS:-html2apk}"
+          K_PASS="${KEY_PASSWORD:-html2apk123}"
+
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 --decode > "$KS_PATH"
+          else
+            keytool -genkeypair -v \
+              -keystore "$KS_PATH" \
+              -storetype PKCS12 \
+              -storepass "$KS_PASS" \
+              -alias "$K_ALIAS" \
+              -keypass "$K_PASS" \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -dname "CN=HTML2APK, OU=Build, O=HTML2APK, L=Local, ST=Local, C=TR"
+          fi
+
+      - name: APK derle (Gradle Release)
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        working-directory: android-template
+        run: |
+          gradle assembleRelease --no-daemon --stacktrace
+
+      - name: APK dosyasini paketle
+        run: |
+          mkdir -p dist
+          OUT_APK="dist/${SAFE_FILENAME}-v${VERSION_NAME}.apk"
+          cp android-template/app/build/outputs/apk/release/app-release.apk "$OUT_APK"
+          echo "OUT_APK=$OUT_APK" >> "$GITHUB_ENV"
+          ls -lh "$OUT_APK"
+
+      - name: Artifact olarak yedekle
+        uses: actions/upload-artifact@v4
+        with:
+          name: apk-${{ inputs.build_id }}
+          path: ${{ env.OUT_APK }}
+          retention-days: 14
+
+      - name: GitHub Release olarak yayinla
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUILD_ID: ${{ inputs.build_id }}
+        run: |
+          NOTES=$(printf 'Uygulama: %s\nPaket: %s\nSurum: %s\nBuild ID: %s' "${APP_NAME}" "${PACKAGE_NAME}" "${VERSION_NAME}" "${BUILD_ID}")
+          gh release create "apk-${BUILD_ID}" "${OUT_APK}" \
+            --title "${APP_NAME} v${VERSION_NAME}" \
+            --notes "${NOTES}"
+
+      - name: Gecici is dosyalarini temizle
+        env:
+          BUILD_ID: ${{ inputs.build_id }}
+        run: |
+          if [ -d "jobs/${BUILD_ID}" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git pull --rebase origin "${GITHUB_REF_NAME}" || true
+            git rm -rf "jobs/${BUILD_ID}" || true
+            git commit -m "chore: temizlik ${BUILD_ID}" || true
+            git push origin "HEAD:${GITHUB_REF_NAME}" || true
+          fi
