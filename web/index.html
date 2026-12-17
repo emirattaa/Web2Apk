@@ -1,0 +1,1425 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HTML2APK — GitHub Actions Derleyici</title>
+  <style>
+    :root {
+      --bg: #0c0f0e;
+      --surface: #131816;
+      --surface-2: #19201d;
+      --border: #26312c;
+      --border-strong: #35453e;
+      --text: #e7edea;
+      --text-muted: #93a39b;
+      --accent: #229963;
+      --accent-hover: #29b073;
+      --accent-soft: rgba(34, 153, 99, 0.14);
+      --danger: #d9534f;
+      --warn: #d99b26;
+      --radius: 10px;
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(12, 15, 14, 0.94);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      color: var(--accent-hover);
+      display: grid;
+      place-items: center;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .brand h1 {
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .brand span {
+      display: block;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .conn-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #617069;
+    }
+
+    .dot.ok { background: var(--accent-hover); }
+    .dot.warn { background: var(--warn); }
+    .dot.err { background: var(--danger); }
+
+    main {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 24px 20px 64px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.85fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 880px) {
+      main {
+        grid-template-columns: 1fr;
+        padding: 16px 14px 48px;
+      }
+      .brand span {
+        display: none;
+      }
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+
+    .panel + .panel {
+      margin-top: 18px;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .panel-head h2 {
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .panel-head small {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 560px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .field:last-child {
+      margin-bottom: 0;
+    }
+
+    label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    input[type="text"],
+    input[type="password"],
+    input[type="number"],
+    select,
+    textarea {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--accent-hover);
+    }
+
+    textarea.code-input {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      min-height: 260px;
+      resize: vertical;
+      line-height: 1.55;
+      tab-size: 2;
+    }
+
+    .hint {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .color-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    input[type="color"] {
+      width: 44px;
+      height: 40px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg);
+      padding: 3px;
+      cursor: pointer;
+    }
+
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    .switch-row span {
+      font-size: 13px;
+      color: var(--text);
+    }
+
+    .switch-row small {
+      display: block;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .icon-box {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    .icon-preview {
+      width: 56px;
+      height: 56px;
+      border-radius: 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      overflow: hidden;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-mono);
+      font-size: 14px;
+      color: var(--accent-hover);
+    }
+
+    .icon-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .tabs {
+      display: inline-flex;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 3px;
+      gap: 4px;
+    }
+
+    .tab-btn {
+      background: transparent;
+      color: var(--text-muted);
+      border: none;
+      padding: 7px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--surface-2);
+      color: var(--text);
+    }
+
+    .dropzone {
+      border: 1px dashed var(--border-strong);
+      border-radius: 8px;
+      padding: 28px 16px;
+      text-align: center;
+      background: var(--bg);
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .dropzone.drag {
+      border-color: var(--accent-hover);
+      background: var(--accent-soft);
+    }
+
+    .dropzone strong {
+      display: block;
+      font-size: 14px;
+      margin-bottom: 4px;
+    }
+
+    .dropzone p {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 42px;
+      padding: 0 16px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      text-decoration: none;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border-color: var(--border-strong);
+      min-height: 36px;
+      padding: 0 12px;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--text-muted);
+    }
+
+    .btn-full {
+      width: 100%;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .log-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-muted);
+      max-height: 220px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .step-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 14px 0;
+    }
+
+    .step-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: 12.5px;
+    }
+
+    .step-badge {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--text-muted);
+    }
+
+    .step-badge.done {
+      background: var(--accent-soft);
+      color: var(--accent-hover);
+    }
+
+    .step-badge.run {
+      background: rgba(217, 155, 38, 0.16);
+      color: #f0bc5e;
+    }
+
+    .step-badge.fail {
+      background: rgba(217, 83, 79, 0.16);
+      color: #f0807d;
+    }
+
+    .release-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .release-item {
+      padding: 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .release-meta strong {
+      display: block;
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+
+    .release-meta span {
+      display: block;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .alert {
+      padding: 11px 13px;
+      border-radius: 8px;
+      font-size: 13px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      margin-bottom: 14px;
+    }
+
+    .alert.ok {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .alert.err {
+      border-color: var(--danger);
+      background: rgba(217, 83, 79, 0.12);
+    }
+
+    dialog {
+      margin: auto;
+      width: min(94vw, 520px);
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 20px;
+    }
+
+    dialog::backdrop {
+      background: rgba(0, 0, 0, 0.72);
+    }
+
+    .preview-dialog {
+      width: min(96vw, 430px);
+      padding: 14px;
+    }
+
+    .preview-frame {
+      width: 100%;
+      height: 620px;
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      background: #ffffff;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-mark">&lt;/&gt;</div>
+      <div>
+        <h1>HTML2APK</h1>
+        <span>GitHub Actions tabanli APK derleyici</span>
+      </div>
+    </div>
+    <div class="conn-bar">
+      <div class="status-pill" id="connPill">
+        <span class="dot" id="connDot"></span>
+        <span id="connText">Baglanti yok</span>
+      </div>
+      <button type="button" class="btn btn-secondary" id="openSettingsBtn">GitHub Ayarlari</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- SOL KOLON: DERLEME FORMU -->
+  <section>
+    <div class="panel">
+      <div class="panel-head">
+        <h2>1. Uygulama Bilgileri</h2>
+        <small>Imzali Android APK (API 24–34)</small>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="appName">Uygulama Adi</label>
+          <input type="text" id="appName" value="Benim Aracim" maxlength="50" placeholder="Orn: Ders Takip">
+        </div>
+        <div class="field">
+          <label for="packageName">Paket Adi (applicationId)</label>
+          <input type="text" id="packageName" value="com.html2apk.benimaracim" placeholder="com.kullanici.uygulama">
+          <span class="hint">Her uygulama icin benzersiz olmali.</span>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="versionName">Surum Adi</label>
+          <input type="text" id="versionName" value="1.0.0" maxlength="20">
+        </div>
+        <div class="field">
+          <label for="orientation">Ekran Yonu</label>
+          <select id="orientation">
+            <option value="unspecified">Otomatik (Serbest)</option>
+            <option value="portrait">Sadece Dikey</option>
+            <option value="landscape">Sadece Yatay</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="statusBarColor">Durum Cubugu Rengi</label>
+          <div class="color-row">
+            <input type="color" id="statusBarPicker" value="#0c0f0e">
+            <input type="text" id="statusBarColor" value="#0C0F0E" maxlength="7">
+          </div>
+        </div>
+        <div class="field">
+          <label>Gorunum Modu</label>
+          <label class="switch-row" for="fullscreenToggle">
+            <div>
+              <span>Tam Ekran</span>
+              <small>Ust durum ve alt gezinme cubugunu gizler</small>
+            </div>
+            <input type="checkbox" id="fullscreenToggle">
+          </label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Uygulama Ikonu (Opsiyonel, PNG/JPG)</label>
+        <div class="icon-box">
+          <div class="icon-preview" id="iconPreview">&lt;/&gt;</div>
+          <div style="flex:1; min-width:0;">
+            <div class="row">
+              <button type="button" class="btn btn-secondary" id="pickIconBtn">Ikon Sec</button>
+              <button type="button" class="btn btn-secondary hidden" id="clearIconBtn">Kaldir</button>
+              <input type="file" id="iconInput" accept="image/png,image/jpeg,image/webp" class="hidden">
+            </div>
+            <span class="hint" id="iconInfo" style="display:block; margin-top:6px;">Secilmezse varsayilan ikon kullanilir. Otomatik 512x512 PNG'ye kirpilir.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h2>2. HTML Kaynagi</h2>
+        <div class="tabs">
+          <button type="button" class="tab-btn active" data-tab="file">Dosya Yukle</button>
+          <button type="button" class="tab-btn" data-tab="code">Kod Yapistir</button>
+        </div>
+      </div>
+
+      <div id="tabFile">
+        <div class="dropzone" id="htmlDropzone">
+          <strong id="htmlFileName">HTML dosyasini sec veya buraya birak</strong>
+          <p id="htmlFileMeta">Tek dosya .html (CSS ve JS icine gomulu olmali)</p>
+          <input type="file" id="htmlFileInput" accept=".html,.htm,text/html" class="hidden">
+        </div>
+      </div>
+
+      <div id="tabCode" class="hidden">
+        <div class="field">
+          <textarea id="htmlCodeInput" class="code-input" spellcheck="false" placeholder="<!DOCTYPE html>..."></textarea>
+        </div>
+      </div>
+
+      <div class="row" style="margin-top: 14px; justify-content: space-between;">
+        <div class="row">
+          <button type="button" class="btn btn-secondary" id="loadSampleBtn">Ornek HTML Yukle</button>
+          <button type="button" class="btn btn-secondary" id="previewBtn">Onizle</button>
+        </div>
+        <span class="hint" id="htmlSizeInfo">0 KB</span>
+      </div>
+
+      <div style="margin-top: 18px;">
+        <button type="button" class="btn btn-primary btn-full" id="buildBtn">APK Derlemeyi Baslat</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SAG KOLON: CANLI DURUM VE INDIRMELER -->
+  <aside>
+    <div class="panel">
+      <div class="panel-head">
+        <h2>Derleme Durumu</h2>
+        <small id="buildIdLabel">Beklemede</small>
+      </div>
+
+      <div id="buildAlert" class="alert hidden"></div>
+
+      <div id="downloadBox" class="hidden" style="margin-bottom: 14px;">
+        <a id="apkDownloadLink" href="#" target="_blank" rel="noopener" class="btn btn-primary btn-full">APK Dosyasini Indir</a>
+        <div class="row" style="margin-top: 8px; justify-content: space-between;">
+          <span class="hint" id="apkSizeText"></span>
+          <a id="runLogLink" href="#" target="_blank" rel="noopener" class="hint" style="color: var(--accent-hover);">Actions Logu</a>
+        </div>
+      </div>
+
+      <ul class="step-list" id="stepList">
+        <li class="step-item">
+          <span>Hazir</span>
+          <span class="step-badge">Bekliyor</span>
+        </li>
+      </ul>
+
+      <div class="log-box" id="logBox">GitHub Ayarlari bolumunden repo ve token bilgilerini girdikten sonra derleme baslatabilirsin.</div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h2>Son APK Surumleri</h2>
+        <button type="button" class="btn btn-secondary" id="refreshReleasesBtn">Yenile</button>
+      </div>
+      <div class="release-list" id="releaseList">
+        <p class="hint">Baglanti kuruldugunda olusturulan APK'lar burada listelenir.</p>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<!-- GITHUB AYARLARI MODALI -->
+<dialog id="settingsDialog">
+  <div class="panel-head" style="margin-bottom: 14px;">
+    <h2>GitHub Baglanti Ayarlari</h2>
+    <button type="button" class="btn btn-secondary" id="closeSettingsBtn">Kapat</button>
+  </div>
+
+  <div class="field">
+    <label for="ghOwner">GitHub Kullanici Adi</label>
+    <input type="text" id="ghOwner" placeholder="orn: kullaniciadin">
+  </div>
+  <div class="field">
+    <label for="ghRepo">Repo Adi</label>
+    <input type="text" id="ghRepo" placeholder="orn: html2apk">
+  </div>
+  <div class="field">
+    <label for="ghBranch">Dal (Branch)</label>
+    <input type="text" id="ghBranch" value="main" placeholder="main">
+  </div>
+  <div class="field">
+    <label for="ghToken">Personal Access Token (PAT)</label>
+    <input type="password" id="ghToken" placeholder="github_pat_... veya ghp_...">
+    <span class="hint">Sadece bu tarayicida (localStorage) saklanir. Fine-grained token icin: Contents (Read &amp; write) ve Actions (Read &amp; write) izni gerekir.</span>
+  </div>
+
+  <div id="settingsMsg" class="alert hidden"></div>
+
+  <div class="row" style="justify-content: flex-end; margin-top: 16px;">
+    <button type="button" class="btn btn-secondary" id="testConnBtn">Test Et</button>
+    <button type="button" class="btn btn-primary" id="saveSettingsBtn">Kaydet</button>
+  </div>
+</dialog>
+
+<!-- HTML ONIZLEME MODALI -->
+<dialog id="previewDialog" class="preview-dialog">
+  <div class="panel-head" style="margin-bottom: 10px;">
+    <h2>Mobil Onizleme</h2>
+    <button type="button" class="btn btn-secondary" id="closePreviewBtn">Kapat</button>
+  </div>
+  <iframe id="previewFrame" class="preview-frame" sandbox="allow-scripts allow-forms allow-modals"></iframe>
+</dialog>
+
+<script>
+(() => {
+  const STORAGE_KEY = "html2apk_gh_settings_v1";
+
+  const state = {
+    owner: "",
+    repo: "",
+    branch: "main",
+    token: "",
+    htmlContent: "",
+    iconBase64: "",
+    pollingTimer: null,
+    activeBuildId: null,
+    packageTouched: false
+  };
+
+  const $ = (id) => document.getElementById(id);
+
+  // --- Utilities ---
+  function log(msg) {
+    const box = $("logBox");
+    const ts = new Date().toLocaleTimeString("tr-TR", { hour12: false });
+    box.textContent += `\n[${ts}] ${msg}`;
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function resetLog(msg) {
+    const ts = new Date().toLocaleTimeString("tr-TR", { hour12: false });
+    $("logBox").textContent = `[${ts}] ${msg}`;
+  }
+
+  function showAlert(el, text, type) {
+    el.textContent = text;
+    el.className = `alert ${type || ""}`.trim();
+    el.classList.remove("hidden");
+  }
+
+  function utf8ToBase64(str) {
+    const bytes = new TextEncoder().encode(str);
+    let binary = "";
+    const chunk = 0x8000;
+    for (let i = 0; i < bytes.length; i += chunk) {
+      binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+    }
+    return btoa(binary);
+  }
+
+  function slugifyPackage(name) {
+    const map = { "ç":"c","ğ":"g","ı":"i","ö":"o","ş":"s","ü":"u","Ç":"c","Ğ":"g","İ":"i","Ö":"o","Ş":"s","Ü":"u" };
+    let clean = name.replace(/[çğıöşüÇĞİÖŞÜ]/g, ch => map[ch] || ch).toLowerCase().replace(/[^a-z0-9]/g, "");
+    if (!clean || !/^[a-z]/.test(clean)) clean = "app" + clean;
+    return `com.html2apk.${clean.slice(0, 28)}`;
+  }
+
+  function formatBytes(bytes) {
+    if (!bytes) return "0 KB";
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+    return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+  }
+
+  function makeBuildId() {
+    const d = new Date();
+    const pad = (n) => String(n).padStart(2, "0");
+    const stamp = `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`;
+    const rand = Math.random().toString(36).slice(2, 6);
+    return `${stamp}-${rand}`;
+  }
+
+  function detectRepoFromLocation() {
+    const host = window.location.hostname;
+    if (host.endsWith(".github.io")) {
+      const owner = host.replace(".github.io", "");
+      const parts = window.location.pathname.split("/").filter(Boolean);
+      const repo = parts.length > 0 ? parts[0] : `${owner}.github.io`;
+      return { owner, repo };
+    }
+    return null;
+  }
+
+  // --- GitHub API ---
+  async function ghFetch(path, options = {}) {
+    const url = `https://api.github.com${path}`;
+    const headers = Object.assign({
+      "Accept": "application/vnd.github+json",
+      "X-GitHub-Api-Version": "2022-11-28"
+    }, options.headers || {});
+
+    if (state.token) {
+      headers["Authorization"] = `Bearer ${state.token}`;
+    }
+
+    const res = await fetch(url, { ...options, headers });
+    if (res.status === 204) return null;
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      const errMsg = data.message || `HTTP ${res.status}`;
+      throw new Error(errMsg);
+    }
+    return data;
+  }
+
+  async function uploadRepoFile(repoPath, base64Content, commitMsg) {
+    return ghFetch(`/repos/${state.owner}/${state.repo}/contents/${repoPath}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        message: commitMsg,
+        content: base64Content,
+        branch: state.branch || "main"
+      })
+    });
+  }
+
+  // --- Settings Management ---
+  function updateConnectionUI(status, text) {
+    const dot = $("connDot");
+    dot.className = "dot " + (status || "");
+    $("connText").textContent = text;
+  }
+
+  function loadSettings() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+      const auto = detectRepoFromLocation();
+      state.owner = saved.owner || (auto ? auto.owner : "");
+      state.repo = saved.repo || (auto ? auto.repo : "");
+      state.branch = saved.branch || "main";
+      state.token = saved.token || "";
+    } catch (_) {}
+
+    $("ghOwner").value = state.owner;
+    $("ghRepo").value = state.repo;
+    $("ghBranch").value = state.branch;
+    $("ghToken").value = state.token;
+
+    if (state.owner && state.repo && state.token) {
+      updateConnectionUI("ok", `${state.owner}/${state.repo}`);
+      loadReleases();
+    } else if (state.owner && state.repo) {
+      updateConnectionUI("warn", "Token gerekli");
+    } else {
+      updateConnectionUI("", "Baglanti yok");
+    }
+  }
+
+  function saveSettings() {
+    state.owner = $("ghOwner").value.trim();
+    state.repo = $("ghRepo").value.trim();
+    state.branch = $("ghBranch").value.trim() || "main";
+    state.token = $("ghToken").value.trim();
+
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      owner: state.owner,
+      repo: state.repo,
+      branch: state.branch,
+      token: state.token
+    }));
+
+    if (state.owner && state.repo && state.token) {
+      updateConnectionUI("ok", `${state.owner}/${state.repo}`);
+      loadReleases();
+      $("settingsDialog").close();
+    } else {
+      showAlert($("settingsMsg"), "Kullanici adi, repo adi ve token alanlarini doldur.", "err");
+    }
+  }
+
+  async function testConnection() {
+    const msg = $("settingsMsg");
+    const owner = $("ghOwner").value.trim();
+    const repo = $("ghRepo").value.trim();
+    const token = $("ghToken").value.trim();
+
+    if (!owner || !repo || !token) {
+      showAlert(msg, "Test icin tum alanlari doldur.", "err");
+      return;
+    }
+
+    const prev = { ...state };
+    state.owner = owner;
+    state.repo = repo;
+    state.token = token;
+
+    try {
+      showAlert(msg, "Repo ve workflow kontrol ediliyor...", "");
+      const repoInfo = await ghFetch(`/repos/${owner}/${repo}`);
+      const defaultBranch = repoInfo.default_branch || "main";
+      if (!$("ghBranch").value.trim()) {
+        $("ghBranch").value = defaultBranch;
+      }
+      await ghFetch(`/repos/${owner}/${repo}/actions/workflows/build-apk.yml`);
+      showAlert(msg, `Baglanti basarili: ${repoInfo.full_name} (build-apk.yml bulundu)`, "ok");
+    } catch (err) {
+      state.owner = prev.owner;
+      state.repo = prev.repo;
+      state.token = prev.token;
+      showAlert(msg, `Hata: ${err.message}`, "err");
+    }
+  }
+
+  // --- HTML Source Handling ---
+  function setHtmlContent(text, filenameLabel) {
+    state.htmlContent = text;
+    $("htmlCodeInput").value = text;
+    const size = new TextEncoder().encode(text).length;
+    $("htmlSizeInfo").textContent = formatBytes(size);
+    if (filenameLabel) {
+      $("htmlFileName").textContent = filenameLabel;
+      $("htmlFileMeta").textContent = `${formatBytes(size)} yuklendi — degistirmek icin tikla`;
+    }
+  }
+
+  function handleHtmlFile(file) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      setHtmlContent(String(reader.result || ""), file.name);
+    };
+    reader.readAsText(file, "UTF-8");
+  }
+
+  // --- Icon Handling (Canvas center-crop to 512x512 PNG) ---
+  function handleIconFile(file) {
+    if (!file) return;
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const size = 512;
+      const canvas = document.createElement("canvas");
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext("2d");
+
+      const side = Math.min(img.width, img.height);
+      const sx = (img.width - side) / 2;
+      const sy = (img.height - side) / 2;
+      ctx.drawImage(img, sx, sy, side, side, 0, 0, size, size);
+
+      const dataUrl = canvas.toDataURL("image/png");
+      state.iconBase64 = dataUrl.split(",")[1];
+      $("iconPreview").innerHTML = `<img src="${dataUrl}" alt="Ikon">`;
+      $("iconInfo").textContent = `${file.name} — 512x512 PNG hazirlandi`;
+      $("clearIconBtn").classList.remove("hidden");
+      URL.revokeObjectURL(url);
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      alert("Gorsel okunamadi.");
+    };
+    img.src = url;
+  }
+
+  // --- Releases List ---
+  async function loadReleases() {
+    if (!state.owner || !state.repo) return;
+    const list = $("releaseList");
+    list.innerHTML = `<p class="hint">Yukleniyor...</p>`;
+
+    try {
+      const releases = await ghFetch(`/repos/${state.owner}/${state.repo}/releases?per_page=8`);
+      const apkReleases = (releases || []).filter(r =>
+        (r.assets || []).some(a => a.name.toLowerCase().endsWith(".apk"))
+      );
+
+      if (apkReleases.length === 0) {
+        list.innerHTML = `<p class="hint">Henuz derlenmis APK yok.</p>`;
+        return;
+      }
+
+      list.innerHTML = "";
+      for (const rel of apkReleases) {
+        const asset = rel.assets.find(a => a.name.toLowerCase().endsWith(".apk"));
+        const dateStr = new Date(rel.published_at || rel.created_at).toLocaleString("tr-TR", {
+          day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"
+        });
+
+        const item = document.createElement("div");
+        item.className = "release-item";
+
+        const meta = document.createElement("div");
+        meta.className = "release-meta";
+        const title = document.createElement("strong");
+        title.textContent = rel.name || asset.name;
+        const sub = document.createElement("span");
+        sub.textContent = `${formatBytes(asset.size)} · ${dateStr}`;
+        meta.appendChild(title);
+        meta.appendChild(sub);
+
+        const dl = document.createElement("a");
+        dl.className = "btn btn-secondary";
+        dl.href = asset.browser_download_url;
+        dl.target = "_blank";
+        dl.rel = "noopener";
+        dl.textContent = "Indir";
+
+        item.appendChild(meta);
+        item.appendChild(dl);
+        list.appendChild(item);
+      }
+    } catch (err) {
+      list.innerHTML = `<p class="hint">Surumler alinamadi: ${err.message}</p>`;
+    }
+  }
+
+  // --- Live Build Polling ---
+  function renderSteps(steps) {
+    const ul = $("stepList");
+    ul.innerHTML = "";
+    for (const s of steps) {
+      const li = document.createElement("li");
+      li.className = "step-item";
+
+      const name = document.createElement("span");
+      name.textContent = s.name;
+
+      const badge = document.createElement("span");
+      badge.className = "step-badge";
+      if (s.status === "completed") {
+        if (s.conclusion === "success") {
+          badge.classList.add("done");
+          badge.textContent = "Tamam";
+        } else if (s.conclusion === "skipped") {
+          badge.textContent = "Atlandi";
+        } else {
+          badge.classList.add("fail");
+          badge.textContent = "Hata";
+        }
+      } else if (s.status === "in_progress") {
+        badge.classList.add("run");
+        badge.textContent = "Calisiyor";
+      } else {
+        badge.textContent = "Bekliyor";
+      }
+
+      li.appendChild(name);
+      li.appendChild(badge);
+      ul.appendChild(li);
+    }
+  }
+
+  async function pollBuildStatus(buildId) {
+    try {
+      const runsData = await ghFetch(
+        `/repos/${state.owner}/${state.repo}/actions/workflows/build-apk.yml/runs?per_page=10`
+      );
+      const run = (runsData.workflow_runs || []).find(r => (r.name || "").includes(buildId));
+
+      if (!run) {
+        log("GitHub Actions is kuyrugu bekleniyor...");
+        return;
+      }
+
+      $("runLogLink").href = run.html_url;
+
+      const jobsData = await ghFetch(
+        `/repos/${state.owner}/${state.repo}/actions/runs/${run.id}/jobs`
+      );
+      const job = (jobsData.jobs || [])[0];
+      if (job && job.steps) {
+        const visibleSteps = job.steps.filter(s => !s.name.startsWith("Post ") && s.name !== "Set up job" && s.name !== "Complete job");
+        renderSteps(visibleSteps);
+      }
+
+      if (run.status === "completed") {
+        clearInterval(state.pollingTimer);
+        state.pollingTimer = null;
+        $("buildBtn").disabled = false;
+
+        if (run.conclusion === "success") {
+          log("Derleme tamamlandi. Release baglantisi aliniyor...");
+          const release = await ghFetch(`/repos/${state.owner}/${state.repo}/releases/tags/apk-${buildId}`);
+          const asset = (release.assets || []).find(a => a.name.toLowerCase().endsWith(".apk"));
+          if (asset) {
+            $("apkDownloadLink").href = asset.browser_download_url;
+            $("apkDownloadLink").textContent = `Indir (${asset.name})`;
+            $("apkSizeText").textContent = `Boyut: ${formatBytes(asset.size)}`;
+            $("downloadBox").classList.remove("hidden");
+            showAlert($("buildAlert"), "APK hazir. Tek tikla indirip kurabilirsin.", "ok");
+            log(`APK hazir: ${asset.name} (${formatBytes(asset.size)})`);
+          } else {
+            showAlert($("buildAlert"), "Derleme bitti fakat APK dosyasi bulunamadi.", "err");
+          }
+          loadReleases();
+        } else {
+          showAlert($("buildAlert"), `Derleme basarisiz oldu (${run.conclusion}). Actions logunu kontrol et.`, "err");
+          log(`Hata: Derleme sonucu -> ${run.conclusion}. Log: ${run.html_url}`);
+        }
+      }
+    } catch (err) {
+      log(`Durum kontrol hatasi: ${err.message}`);
+    }
+  }
+
+  // --- Start Build ---
+  async function startBuild() {
+    if (!state.owner || !state.repo || !state.token) {
+      $("settingsDialog").showModal();
+      showAlert($("settingsMsg"), "Once GitHub repo ve token bilgilerini kaydet.", "err");
+      return;
+    }
+
+    const appName = $("appName").value.trim();
+    const packageName = $("packageName").value.trim().toLowerCase();
+    const versionName = $("versionName").value.trim() || "1.0.0";
+    const orientation = $("orientation").value;
+    const statusBarColor = $("statusBarColor").value.trim().toUpperCase();
+    const fullscreen = $("fullscreenToggle").checked;
+    const html = state.htmlContent.trim();
+
+    if (!appName) {
+      showAlert($("buildAlert"), "Uygulama adi bos birakilamaz.", "err");
+      return;
+    }
+    if (!/^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/.test(packageName)) {
+      showAlert($("buildAlert"), "Gecerli bir paket adi gir (orn: com.ad.uygulama).", "err");
+      return;
+    }
+    if (!/^#[0-9A-F]{6}$/.test(statusBarColor)) {
+      showAlert($("buildAlert"), "Durum cubugu rengi #RRGGBB formatinda olmali.", "err");
+      return;
+    }
+    if (!html) {
+      showAlert($("buildAlert"), "Once bir HTML dosyasi yukle veya kod yapistir.", "err");
+      return;
+    }
+
+    if (state.pollingTimer) {
+      clearInterval(state.pollingTimer);
+      state.pollingTimer = null;
+    }
+
+    const buildId = makeBuildId();
+    state.activeBuildId = buildId;
+    $("buildIdLabel").textContent = buildId;
+    $("buildAlert").classList.add("hidden");
+    $("downloadBox").classList.add("hidden");
+    $("buildBtn").disabled = true;
+
+    renderSteps([
+      { name: "Dosyalar GitHub'a yukleniyor", status: "in_progress" },
+      { name: "Actions derlemesi tetiklenecek", status: "queued" }
+    ]);
+
+    resetLog(`Yeni derleme baslatildi: ${buildId}`);
+
+    try {
+      const configJson = JSON.stringify({
+        appName,
+        packageName,
+        versionName,
+        versionCode: Math.floor(Date.now() / 1000) % 900000 + 1,
+        orientation,
+        statusBarColor,
+        fullscreen
+      }, null, 2);
+
+      log("index.html yukleniyor...");
+      await uploadRepoFile(
+        `jobs/${buildId}/index.html`,
+        utf8ToBase64(html),
+        `build(${buildId}): add index.html`
+      );
+
+      if (state.iconBase64) {
+        log("icon.png yukleniyor...");
+        await uploadRepoFile(
+          `jobs/${buildId}/icon.png`,
+          state.iconBase64,
+          `build(${buildId}): add icon.png`
+        );
+      }
+
+      log("config.json yukleniyor...");
+      await uploadRepoFile(
+        `jobs/${buildId}/config.json`,
+        utf8ToBase64(configJson),
+        `build(${buildId}): add config.json`
+      );
+
+      log("GitHub Actions workflow tetikleniyor...");
+      await ghFetch(`/repos/${state.owner}/${state.repo}/actions/workflows/build-apk.yml/dispatches`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ref: state.branch || "main",
+          inputs: { build_id: buildId }
+        })
+      });
+
+      log("Derleme kuyruga alindi. Ortalama sure 1.5 - 2.5 dakika.");
+      renderSteps([
+        { name: "Dosyalar yuklendi", status: "completed", conclusion: "success" },
+        { name: "Actions derlemesi baslatiliyor...", status: "in_progress" }
+      ]);
+
+      state.pollingTimer = setInterval(() => pollBuildStatus(buildId), 6000);
+      setTimeout(() => pollBuildStatus(buildId), 3500);
+    } catch (err) {
+      $("buildBtn").disabled = false;
+      showAlert($("buildAlert"), `Baslatma hatasi: ${err.message}`, "err");
+      log(`Hata: ${err.message}`);
+    }
+  }
+
+  // --- Sample HTML ---
+  const SAMPLE_HTML = `<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hizli Sayac</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background: #0c0f0e;
+      color: #e7edea;
+      font-family: system-ui, -apple-system, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+      padding: 24px;
+    }
+    .count {
+      font-size: 72px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .actions { display: flex; gap: 12px; }
+    button {
+      min-width: 96px;
+      height: 52px;
+      border-radius: 10px;
+      border: 1px solid #2b3832;
+      background: #171f1c;
+      color: #e7edea;
+      font-size: 18px;
+      font-weight: 600;
+    }
+    button.add {
+      background: #229963;
+      border-color: #229963;
+      color: #fff;
+    }
+  </style>
+</head>
+<body>
+  <div class="count" id="val">0</div>
+  <div class="actions">
+    <button onclick="chg(-1)">-1</button>
+    <button class="add" onclick="chg(1)">+1</button>
+    <button onclick="rst()">Sifirla</button>
+  </div>
+  <script>
+    let n = Number(localStorage.getItem('sayac') || 0);
+    const el = document.getElementById('val');
+    function draw() { el.textContent = n; localStorage.setItem('sayac', n); }
+    function chg(d) { n += d; draw(); }
+    function rst() { n = 0; draw(); }
+    draw();
+  <\/script>
+</body>
+</html>`;
+
+  // --- Event Listeners ---
+  $("openSettingsBtn").addEventListener("click", () => {
+    $("settingsMsg").classList.add("hidden");
+    $("settingsDialog").showModal();
+  });
+  $("closeSettingsBtn").addEventListener("click", () => $("settingsDialog").close());
+  $("saveSettingsBtn").addEventListener("click", saveSettings);
+  $("testConnBtn").addEventListener("click", testConnection);
+
+  $("appName").addEventListener("input", (e) => {
+    if (!state.packageTouched) {
+      $("packageName").value = slugifyPackage(e.target.value);
+    }
+  });
+  $("packageName").addEventListener("input", () => {
+    state.packageTouched = true;
+  });
+
+  $("statusBarPicker").addEventListener("input", (e) => {
+    $("statusBarColor").value = e.target.value.toUpperCase();
+  });
+  $("statusBarColor").addEventListener("input", (e) => {
+    const v = e.target.value.trim();
+    if (/^#[0-9a-fA-F]{6}$/.test(v)) {
+      $("statusBarPicker").value = v;
+    }
+  });
+
+  $("pickIconBtn").addEventListener("click", () => $("iconInput").click());
+  $("iconInput").addEventListener("change", (e) => handleIconFile(e.target.files[0]));
+  $("clearIconBtn").addEventListener("click", () => {
+    state.iconBase64 = "";
+    $("iconInput").value = "";
+    $("iconPreview").innerHTML = "&lt;/&gt;";
+    $("iconInfo").textContent = "Varsayilan ikon kullanilacak.";
+    $("clearIconBtn").classList.add("hidden");
+  });
+
+  document.querySelectorAll(".tab-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      const tab = btn.dataset.tab;
+      $("tabFile").classList.toggle("hidden", tab !== "file");
+      $("tabCode").classList.toggle("hidden", tab !== "code");
+    });
+  });
+
+  const dz = $("htmlDropzone");
+  dz.addEventListener("click", () => $("htmlFileInput").click());
+  dz.addEventListener("dragover", (e) => { e.preventDefault(); dz.classList.add("drag"); });
+  dz.addEventListener("dragleave", () => dz.classList.remove("drag"));
+  dz.addEventListener("drop", (e) => {
+    e.preventDefault();
+    dz.classList.remove("drag");
+    handleHtmlFile(e.dataTransfer.files[0]);
+  });
+  $("htmlFileInput").addEventListener("change", (e) => handleHtmlFile(e.target.files[0]));
+
+  $("htmlCodeInput").addEventListener("input", (e) => {
+    state.htmlContent = e.target.value;
+    $("htmlSizeInfo").textContent = formatBytes(new TextEncoder().encode(state.htmlContent).length);
+  });
+
+  $("loadSampleBtn").addEventListener("click", () => {
+    setHtmlContent(SAMPLE_HTML, "ornek-sayac.html");
+  });
+
+  $("previewBtn").addEventListener("click", () => {
+    if (!state.htmlContent.trim()) {
+      alert("Once HTML kodu gir veya dosya yukle.");
+      return;
+    }
+    $("previewFrame").srcdoc = state.htmlContent;
+    $("previewDialog").showModal();
+  });
+  $("closePreviewBtn").addEventListener("click", () => {
+    $("previewFrame").srcdoc = "";
+    $("previewDialog").close();
+  });
+
+  $("refreshReleasesBtn").addEventListener("click", loadReleases);
+  $("buildBtn").addEventListener("click", startBuild);
+
+  loadSettings();
+})();
+</script>
+</body>
+</html>
