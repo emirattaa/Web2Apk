@@ -1,0 +1,9 @@
+# Android build outputs
+android-template/.gradle/
+android-template/build/
+android-template/app/build/
+android-template/app/release.jks
+android-template/local.properties
+*.iml
+.DS_Store
+__pycache__/
