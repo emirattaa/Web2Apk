@@ -1,0 +1,64 @@
+plugins {
+    id 'com.android.application'
+}
+
+def cfg = new Properties()
+def cfgFile = rootProject.file("build-config.properties")
+if (cfgFile.exists()) {
+    cfgFile.withInputStream { cfg.load(it) }
+}
+
+def appPackage = cfg.getProperty("applicationId", "com.html2apk.app")
+def appVersionCode = cfg.getProperty("versionCode", "1").toInteger()
+def appVersionName = cfg.getProperty("versionName", "1.0.0")
+def appFullscreen = cfg.getProperty("fullscreen", "false") == "true"
+def appStatusBarColor = cfg.getProperty("statusBarColor", "#0C0F0E")
+def appOrientation = cfg.getProperty("orientation", "unspecified")
+
+android {
+    namespace 'com.html2apk.shell'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId appPackage
+        minSdk 24
+        targetSdk 34
+        versionCode appVersionCode
+        versionName appVersionName
+
+        manifestPlaceholders = [
+            screenOrientation: appOrientation
+        ]
+
+        buildConfigField "boolean", "FULLSCREEN", "${appFullscreen}"
+        buildConfigField "String", "STATUS_BAR_COLOR", "\"${appStatusBarColor}\""
+    }
+
+    signingConfigs {
+        release {
+            storeFile file("release.jks")
+            storePassword System.getenv("KEYSTORE_PASSWORD") ?: "html2apk123"
+            keyAlias System.getenv("KEY_ALIAS") ?: "html2apk"
+            keyPassword System.getenv("KEY_PASSWORD") ?: "html2apk123"
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+}
+
+dependencies {
+}
